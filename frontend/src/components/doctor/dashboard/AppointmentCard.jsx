@@ -77,8 +77,10 @@ const AppointmentCard = ({ appointment }) => {
   };
   const rawStatus = String(appointment.status || "").toLowerCase();
   const statusLabel = statusLabels[rawStatus] || appointment.status;
+  const normalizedStatus = rawStatus.replace(/[\s-]+/g, "_");
+  const canReschedule = ["pending", "pending_review", "needs_info", "confirmed", "upcoming"].includes(normalizedStatus);
   const typeLabels = { video: "Video call", audio: "Audio call", chat: "Chat" };
-  const canJoin = ["confirmed", "upcoming", "waiting", "in_progress"].includes(rawStatus.replace(/[\s-]+/g, "_"));
+  const canJoin = ["confirmed", "upcoming", "waiting", "in_progress"].includes(normalizedStatus);
 
   const statusColors = {
     Upcoming: "bg-ghost-blue text-azul",
@@ -179,7 +181,7 @@ const AppointmentCard = ({ appointment }) => {
             Send Message
           </Link>
 
-          <button type="button" onClick={() => { setActionError(""); setDialog("reschedule"); }} className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap text-sm text-cool-gray lg:w-auto 1536:gap-1 1536:text-xs 1700:gap-1.5 1700:text-sm">
+          <button type="button" disabled={!canReschedule} title={!canReschedule ? "Only pending or confirmed appointments can be rescheduled." : undefined} onClick={() => { setActionError(""); setDialog("reschedule"); }} className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap text-sm text-cool-gray disabled:cursor-not-allowed disabled:opacity-50 lg:w-auto 1536:gap-1 1536:text-xs 1700:gap-1.5 1700:text-sm">
             <img src={rescheduleIcon} alt="" className="h-4 w-4 shrink-0" />
             Reschedule
           </button>

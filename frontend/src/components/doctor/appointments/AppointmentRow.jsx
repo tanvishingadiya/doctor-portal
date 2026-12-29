@@ -33,6 +33,7 @@ const AppointmentRow = ({
     const typeConfig = APPOINTMENT_TYPE[type];
     const normalizedStatus = String(status).toLowerCase().replaceAll("_", "-");
     const canJoin = ["confirmed", "upcoming", "waiting", "in-progress"].includes(normalizedStatus);
+    const canReschedule = ["pending", "pending-review", "needs-info", "confirmed", "upcoming"].includes(normalizedStatus);
     const canCancel = ["pending", "pending-review", "needs-info", "confirmed", "upcoming", "waiting"].includes(normalizedStatus);
 
     const actions = [
@@ -54,6 +55,7 @@ const AppointmentRow = ({
             key: "reschedule",
             label: "Reschedule appointment",
             icon: rescheduleIcon,
+            disabled: !canReschedule,
             onClick: onReschedule,
         },
         {
