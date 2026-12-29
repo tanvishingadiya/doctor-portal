@@ -13,6 +13,7 @@ import { authStore } from "../../../services/store/authStore";
 import Pagination from "../../../components/doctor/common/Pagination";
 
 import PatientOverview from "./PatientOverview";
+import EditAllergies from "./EditAllergies";
 
 //filter button styling when on has allergies and no allergies
 const filterButton = (active) =>
@@ -66,9 +67,8 @@ const Patients = () => {
     const viewPatient = (patient) =>
         setSelected({ patient, tab: "overview" });
 
-    // Editing a patient happens in the Contact Information tab.
     const editPatient = (patient) =>
-        setSelected({ patient, tab: "contact" });
+        setSelected({ patient, tab: "allergies" });
 
     //for has allergies and no allergies 
     const toggleFilter = (value) => {
@@ -85,6 +85,10 @@ const Patients = () => {
             return <p role="alert">{detail.error?.response?.data?.message || detail.error?.message || "Patient not found."}</p>;
         }
         if (detail.isPending) return <p role="status">Loading patient details…</p>;
+        if (selected?.tab === "allergies") {
+            return <EditAllergies key={selectedId} patient={detail.data} sessionKey={sessionKey}
+                onClose={() => setSelected(null)} />;
+        }
         return (
             <PatientOverview
                 key={selectedId + (selected?.tab || "")}

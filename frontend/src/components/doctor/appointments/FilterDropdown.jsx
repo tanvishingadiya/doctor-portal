@@ -46,11 +46,13 @@ export const FilterTrigger = ({ ariaLabel, isOpen, onClick, label, icon }) => (
     </button>
 );
 
-export const FilterOptionList = ({ options, selectedValue, onSelect, ariaLabel }) => (
+export const FilterOptionList = ({ options, selectedValue, onSelect, ariaLabel, timeMenu }) => (
     <ul
         role="listbox"
         aria-label={ariaLabel}
-        className="absolute left-0 top-full z-20 mt-2 min-w-full overflow-hidden rounded-[14px] border border-bellflower-blue bg-white py-1 shadow-lg"
+        className={`absolute left-0 top-full z-20 mt-2 min-w-full rounded-[14px] border border-bellflower-blue bg-white shadow-lg ${
+            timeMenu ? "max-h-[calc(18rem+2px)] overflow-y-auto overscroll-contain [&>li>button]:h-12" : "overflow-hidden py-1"
+        }`}
     >
         {options.map((option) => {
             const isSelected = option.value === selectedValue;
@@ -78,7 +80,7 @@ export const FilterOptionList = ({ options, selectedValue, onSelect, ariaLabel }
     </ul>
 );
 
-const FilterDropdown = ({ options, value, onChange, icon, ariaLabel, className = "", multiple = false, selectedValues = [], onRemove }) => {
+const FilterDropdown = ({ options, value, onChange, icon, ariaLabel, timeMenu = false, className = "", multiple = false, selectedValues = [], onRemove }) => {
     const [isOpen, setIsOpen] = useState(false);
     const wrapperRef = useRef(null);
 
@@ -144,6 +146,7 @@ const FilterDropdown = ({ options, value, onChange, icon, ariaLabel, className =
                 <FilterOptionList
                     options={options}
                     selectedValue={selected.value}
+                    timeMenu={timeMenu}
                     onSelect={handleSelect}
                     ariaLabel={ariaLabel}
                 />

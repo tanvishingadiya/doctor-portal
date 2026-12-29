@@ -1,3 +1,4 @@
+import useScheduleToday from "../../../hooks/useScheduleToday";
 import RuleManager from "../../../components/doctor/schedule/RuleManager";
 //imports
 import { useNavigate } from "react-router-dom";
@@ -13,6 +14,7 @@ import { formatDate, WEEK_DAYS } from "../../../utils/doctor/scheduleFormat";
 import { useScheduleRules } from "../../../utils/doctor/useScheduleRules";
 // Main page for the weekly schedule.
 const Schedule = () => {
+    const today = useScheduleToday();
     // Navigation between schedule pages.
     const navigate = useNavigate();
     const { state } = useLocation();
@@ -43,7 +45,7 @@ const Schedule = () => {
                 <ScheduleToolbar view="weekly" />
 
                 <div className="flex flex-wrap items-center gap-4">
-                    <button type="button" onClick={() => setWeek(shiftDays(week, -7))}>Previous week</button>
+                    <button type="button" disabled={dateKey(week) <= today} className="disabled:cursor-not-allowed disabled:opacity-40" onClick={() => setWeek(shiftDays(week, -7))}>Previous week</button>
                     <h2>{formatDate(dateKey(week))} – {formatDate(dateKey(shiftDays(week, 6)))}</h2>
                     <button type="button" onClick={() => setWeek(shiftDays(week, 7))}>Next week</button>
                 </div>

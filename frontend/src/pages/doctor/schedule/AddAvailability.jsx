@@ -1,3 +1,4 @@
+import useScheduleToday from "../../../hooks/useScheduleToday";
 import { TIME_LABELS } from "../../../utils/doctor/scheduleFormat";
 import { useScheduleRuleSubmit } from "../../../utils/doctor/useScheduleRuleSubmit";
 //imports
@@ -49,6 +50,7 @@ const toId = (label) =>
   `availability-${label.replace(/\s+/g, "-").toLowerCase()}`;
 
 const AddAvailability = () => {
+    const today = useScheduleToday();
   // Used to go back to the schedule page when the user cancels
   const navigate = useNavigate();
     const submitRule = useScheduleRuleSubmit("availability");
@@ -93,7 +95,7 @@ const AddAvailability = () => {
               <div className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2 2xl:mt-[45px] 2xl:gap-x-[80px] 2xl:gap-y-[32px]">
                 <label className="flex flex-col gap-2">
                   Date
-                  <input type="date" value={values.date}
+                  <input type="date" min={today} value={values.date}
                     onChange={(event) => setFieldValue("date", event.target.value)}
                     className="rounded-lg border p-3" />
                   <ErrorMessage name="date" component="span" className="text-sm text-red-600" />
@@ -122,6 +124,7 @@ const AddAvailability = () => {
 
                       {/* Custom dropdown connected directly to Formik */}
                       <FilterDropdown
+                        timeMenu={["startTime", "endTime", "slotDuration", "bufferTime"].includes(item.name)}
                         ariaLabel={item.label}
                         options={dropdownOptions}
                         value={values[item.name]}

@@ -1,3 +1,4 @@
+import useScheduleToday from "../../../hooks/useScheduleToday";
 import RuleManager from "../../../components/doctor/schedule/RuleManager";
 
 import { useState } from "react";
@@ -8,7 +9,7 @@ import MonthCalendar from "../../../components/doctor/schedule/MonthCalendar";
 import ScheduleListCard from "../../../components/doctor/schedule/ScheduleListCard";
 import ScheduleToolbar from "../../../components/doctor/schedule/ScheduleToolbar";
 
-import { rulesForDay, scheduleListRows } from "../../../utils/doctor/scheduleCalendar";
+import { dateKey, rulesForDay, scheduleListRows } from "../../../utils/doctor/scheduleCalendar";
 import { useScheduleRules } from "../../../utils/doctor/useScheduleRules";
 
 // Returns the number of days in the given month.
@@ -16,6 +17,7 @@ const getDaysInMonth = (date) =>
     new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
 
 const MonthlyView = () => {
+    const today = useScheduleToday();
     const navigate = useNavigate();
     const { rules, loading, error, onChange } = useScheduleRules();
     const { exceptions, recurring } = scheduleListRows(rules);
@@ -27,9 +29,11 @@ const MonthlyView = () => {
     });
 
     // Stores the day highlighted in the calendar.
-    const [selectedDate, setSelectedDate] = useState(() =>
-        new Date().getDate()
-    );
+    const [chosenDay, setSelectedDate] = useState(() => new Date().getDate());
+    const month = dateKey(currentDate).slice(0, 7);
+    const selectedDate = month < today.slice(0, 7) ? null
+        : month === today.slice(0, 7) ? Math.max(chosenDay ?? 1, Number(today.slice(-2)))
+        : chosenDay;
 
     // Changes the displayed month using the navigation arrows.
     const changeMonth = (offset) => {
@@ -75,6 +79,7 @@ const MonthlyView = () => {
 
                     <MonthCalendar
                         currentDate={currentDate}
+                        today={today}
                         selectedDate={selectedDate}
                         onSelect={setSelectedDate}
                         onPrevious={() => changeMonth(-1)}

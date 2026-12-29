@@ -1,3 +1,4 @@
+import useScheduleToday from "../../../hooks/useScheduleToday";
 import { useScheduleRuleSubmit } from "../../../utils/doctor/useScheduleRuleSubmit";
 import { getAddExceptionInitialValues } from "../../../formik/initialValues/Schedule.initialvalue";
 import { validateAddException } from "../../../formik/validationSchema/Schedule.validation";
@@ -13,7 +14,7 @@ import FilterDropdown, {
 import CalendarModal from "../../../components/modal/CalendarModal";
 import Button from "../../../components/common/Button";
 
-import { addDays, pad } from "../../../utils/doctor/dateUtils";
+import { addDays } from "../../../utils/doctor/dateUtils";
 import {
     TIME_LABELS,
     formatDate,
@@ -76,13 +77,7 @@ const AddException = () => {
     const submitRule = useScheduleRuleSubmit("exception");
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
-    const now = new Date();
-
-    const today = `${now.getFullYear()}-${pad(
-        now.getMonth() + 1
-    )}-${pad(now.getDate())}`;
-
-    const minDate = addDays(today, -730);
+    const today = useScheduleToday();
     const maxDate = addDays(today, 730);
 
     return (
@@ -166,7 +161,7 @@ const AddException = () => {
                                                     confirmLabel="Apply"
                                                     value={values.date}
                                                     today={today}
-                                                    min={minDate}
+                                                    min={today}
                                                     max={maxDate}
                                                     onConfirm={handleDateConfirm}
                                                     onClose={() =>
@@ -213,7 +208,7 @@ const AddException = () => {
                                             Start Time
                                         </label>
 
-                                        <FilterDropdown
+                                        <FilterDropdown timeMenu
                                             ariaLabel="Start Time"
                                             options={getDropdownOptions(
                                                 TIME_LABELS,
@@ -231,7 +226,7 @@ const AddException = () => {
                                             End Time
                                         </label>
 
-                                        <FilterDropdown
+                                        <FilterDropdown timeMenu
                                             ariaLabel="End Time"
                                             options={getDropdownOptions(
                                                 TIME_LABELS,
@@ -249,7 +244,7 @@ const AddException = () => {
                                             Slot Duration
                                         </label>
 
-                                        <FilterDropdown
+                                        <FilterDropdown timeMenu
                                             ariaLabel="Slot Duration"
                                             options={getDropdownOptions(
                                                 blockTimeSlotDurations,

@@ -9,8 +9,8 @@ const directoryFields = [
   db.raw("COALESCE(NULLIF(TRIM(patient.location_state), ''), users.state) AS state"),
 ];
 
-const assignedPatients = (doctorUserId) =>
-  db("patient")
+const assignedPatients = (doctorUserId, connection = db) =>
+  connection("patient")
     .join("doctor", "doctor.doc_id", "patient.assigned_doctor_id")
     .join("users", "users.id", "patient.user_id")
     .where("doctor.user_id", doctorUserId)
@@ -111,3 +111,28 @@ const createPatientNote = async (doctorId, patientId, note) => {
 };
 
 module.exports = { listAssignedPatients, countAssignedPatients, findAssignedPatient, listPatientTerms, listPatientAppointments, listPatientNotes, createPatientNote, getDoctorId };
+
+module.exports.updateAllergies = (userId, patientId, original, entries) => db.transaction(async trx => {
+  const patient = await assignedPatients(userId, trx).where("patient.patient_id", patientId)
+    .forUpdate("patient").first("patient.patient_id");
+  if (!patient) return null;
+  const allergies = () => trx("patient_allergies").where({ patient_id: patientId });
+  const stored = await allergies().forUpdate().select("id", "allergen");
+  const ids = new Map(stored.map(row => [row.allergen, row.id]));
+  if (original.length !== ids.size || original.some(name => !ids.has(name))) return false;
+
+  const retained = new Set(entries.map(entry => entry.previous));
+  const removed = stored.filter(row => !retained.has(row.allergen));
+  if (removed.length) await allergies().whereIn("id", removed.map(row => row.id)).del();
+  // Stage renames to permit swaps without replacing reaction or severity data.
+  const renamed = entries.filter(e => e.previous !== null && e.previous !== e.name);
+  for (const entry of renamed) {
+    await allergies().where({ id: ids.get(entry.previous) }).update({ allergen: require("node:crypto").randomUUID() });
+  }
+  for (const entry of renamed) {
+    await allergies().where({ id: ids.get(entry.previous) }).update({ allergen: entry.name });
+  }
+  const added = entries.filter(e => e.previous === null);
+  if (added.length) await trx("patient_allergies").insert(added.map(e => ({ patient_id: patientId, allergen: e.name })));
+  return allergies().orderBy("allergen").pluck("allergen");
+});

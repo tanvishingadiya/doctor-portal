@@ -89,7 +89,6 @@ const MedicationRow = ({
     name,
     dose,
     frequency,
-    frequencyTone,
     status,
 }) => (
     <OverviewRow height="lg">

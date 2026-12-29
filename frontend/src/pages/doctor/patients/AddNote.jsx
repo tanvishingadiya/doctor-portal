@@ -4,7 +4,7 @@ import { validateAddNote } from "../../../formik/validationSchema/AddNote.valida
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createPatientNote } from "../../../services/doctor/patientsService";
 import { authStore } from "../../../services/store/authStore";
 
@@ -30,9 +30,13 @@ const AddNote = () => {
     // Gets the patient object passed through navigation state.
     const selectedPatient = location.state?.patient;
     const [submitError, setSubmitError] = useState("");
+    const queryClient = useQueryClient();
     const saveNote = useMutation({
         mutationFn: ({ patientId, note }) => createPatientNote(patientId, note),
-        onSuccess: () => navigate(`/doctor/patients/${selectedPatient.id}`, { state: { notice: "Note saved." } }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["doctor", "patient-notes", authStore.getSession()?.sessionId, selectedPatient.id] });
+            navigate(`/doctor/patients/${selectedPatient.id}`, { state: { notice: "Note saved." } });
+        },
         onError: (error) => setSubmitError(error.message || "Could not save note."),
     });
 

@@ -1,3 +1,4 @@
+import useScheduleToday from "../../../hooks/useScheduleToday";
 import { useScheduleRuleSubmit } from "../../../utils/doctor/useScheduleRuleSubmit";
 import { getAddNowInitialValues } from "../../../formik/initialValues/Schedule.initialvalue";
 import { validateAddNow } from "../../../formik/validationSchema/Schedule.validation";
@@ -13,7 +14,7 @@ import CalendarModal from "../../../components/modal/CalendarModal";
 import Button from "../../../components/common/Button";
 
 import { WEEK_DAYS, formatTime, formatDate } from "../../../utils/doctor/scheduleFormat";
-import { addDays, pad } from "../../../utils/doctor/dateUtils";
+import { addDays } from "../../../utils/doctor/dateUtils";
 
 // Static options for the Slot Duration dropdown.
 const blockTimeSlotDurations = [
@@ -72,15 +73,7 @@ const AddRecurringSchedule = () => {
     //controls if start and end date calendars are visible or not
     const [isStartCalendarOpen, setIsStartCalendarOpen] = useState(false);
     const [isEndCalendarOpen, setIsEndCalendarOpen] = useState(false);
-    //current date
-    const now = new Date();
-    //date as YYYY-MM-DD
-    const today = `${now.getFullYear()}-${pad(
-        now.getMonth() + 1
-    )}-${pad(now.getDate())}`;
-
-    //to display dates within 2 years before and after
-    const minDate = addDays(today, -730);
+    const today = useScheduleToday();
     const maxDate = addDays(today, 730);
 
     return (
@@ -357,7 +350,7 @@ const AddRecurringSchedule = () => {
                                                     confirmLabel="Apply"
                                                     value={values.startDate}
                                                     today={today}
-                                                    min={minDate}
+                                                    min={today}
                                                     max={maxDate}
                                                     onConfirm={(date) => {
                                                         update("startDate")(date);
@@ -400,7 +393,7 @@ const AddRecurringSchedule = () => {
                                                     confirmLabel="Apply"
                                                     value={values.endDate}
                                                     today={today}
-                                                    min={minDate}
+                                                    min={values.startDate > today ? values.startDate : today}
                                                     max={maxDate}
                                                     onConfirm={(date) => {
                                                         update("endDate")(date);
@@ -424,7 +417,7 @@ const AddRecurringSchedule = () => {
                                             Slot Duration
                                         </label>
 
-                                        <FilterDropdown
+                                        <FilterDropdown timeMenu
                                             ariaLabel="Slot Duration"
                                             options={getDropdownOptions(
                                                 blockTimeSlotDurations,
@@ -442,7 +435,7 @@ const AddRecurringSchedule = () => {
                                             Buffer Time
                                         </label>
 
-                                        <FilterDropdown
+                                        <FilterDropdown timeMenu
                                             ariaLabel="Buffer Time"
                                             options={getDropdownOptions(
                                                 blockTimeBufferTimes,

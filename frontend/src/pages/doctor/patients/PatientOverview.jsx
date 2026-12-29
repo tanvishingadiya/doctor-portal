@@ -12,6 +12,7 @@ import { addDays } from "../../../utils/doctor/dateUtils";
 
 import OverviewTab from "../../../components/doctor/patients/OverviewTab";
 import PatientHistoryCard from "../../../components/doctor/patients/PatientHistoryCard";
+import PatientNotesCard from "../../../components/doctor/patients/PatientNotesCard";
 import PatientQuickActions from "../../../components/doctor/patients/PatientQuickActions";
 import PatientSummaryCard from "../../../components/doctor/patients/PatientSummaryCard";
 import PatientTabs from "../../../components/doctor/patients/PatientTabs";
@@ -78,7 +79,6 @@ const PatientOverview = ({
     const notes = useQuery({
         queryKey: ["doctor", "patient-notes", authStore.getSession()?.sessionId, current.id],
         queryFn: ({ signal }) => getPatientNotes(current.id, signal),
-        enabled: activeTab === "overview",
         retry: false,
     });
     const prescriptionHistory = useQuery({
@@ -102,7 +102,6 @@ const PatientOverview = ({
     }));
     const historyRows = [
         ...(history.data || []).map((row) => ({ at: row.scheduled_at, text: `${row.status?.replaceAll("_", " ") || "Appointment"} ${row.consultation_type?.replaceAll("_", " ") || "consultation"}` })),
-        ...(notes.data || []).map((row) => ({ at: row.created_at, text: "Doctor note added" })),
     ].sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0)).slice(0, 3).map((row) => [
         row.at ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(row.at)) : "—",
         row.text,
@@ -178,14 +177,15 @@ const PatientOverview = ({
             )}
 
             {/* Patient summary, quick actions and patient history. */}
-            <section className="grid w-full min-w-0 grid-cols-1 items-start gap-3 min-[900px]:grid-cols-2 min-[1300px]:grid-cols-[minmax(0,588fr)_minmax(0,526fr)_minmax(0,369fr)] min-[1300px]:gap-4">
-                <PatientSummaryCard patient={current} />
-
-                <PatientQuickActions onAction={handleAction} />
-
-                <div className="min-w-0 w-full min-[900px]:col-span-2 min-[1300px]:col-span-1 min-[1300px]:col-start-3">
-                    <PatientHistoryCard rows={historyRows} emptyMessage={history.isError || notes.isError ? "Could not load patient history." : history.isPending || notes.isPending ? "Loading patient history…" : undefined} />
+            <section className="grid w-full min-w-0 grid-cols-1 gap-3 min-[1300px]:grid-cols-[minmax(0,1128fr)_minmax(0,369fr)] min-[1300px]:gap-4">
+                <div className="flex min-w-0 flex-col gap-3">
+                    <div className="grid items-start gap-3 min-[900px]:grid-cols-[minmax(0,588fr)_minmax(0,526fr)] min-[1300px]:gap-4">
+                        <PatientSummaryCard patient={current} />
+                        <PatientQuickActions onAction={handleAction} />
+                    </div>
+                    <PatientNotesCard key={current.id} notes={notes} />
                 </div>
+                <PatientHistoryCard rows={historyRows} emptyMessage={history.isError ? "Could not load patient history." : history.isPending ? "Loading patient history…" : undefined} />
             </section>
 
             {/* Available patient tabs. */}
