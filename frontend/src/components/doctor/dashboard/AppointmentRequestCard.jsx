@@ -276,13 +276,6 @@ const AppointmentRequestCard = (props) => {
 
           )}
 
-          {request.emergencyContact && (
-            <span className="font-lato text-xs leading-5 text-cool-gray" aria-label="Patient emergency contact">
-              Emergency contact: {[request.emergencyContact.name, request.emergencyContact.phone].filter(Boolean).join(" · ")}
-            </span>
-          )}
-
-
           {/*---------------------View Profile and Reschedule----------------*/}
 
           <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-2 640:ml-auto 640:justify-end 640:gap-x-5">

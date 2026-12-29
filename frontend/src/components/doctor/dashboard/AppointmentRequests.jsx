@@ -26,34 +26,23 @@ const AppointmentRequests = ({ requests = [], count = requests.length }) => {
       </div>
 
 
-      {/* Request Cards */}
-
-      {requests.length > 0 ? (
-
-        // Display one card for every appointment request.
-        <div className="space-y-3">
-
-          {requests.map((request) => (
+      {/* Keep the section heading visible while long request lists scroll. */}
+      <div className="max-h-[min(70vh,680px)] space-y-3 overflow-y-auto overscroll-contain pr-1">
+        {requests.length > 0 ? (
+          requests.map((request) => (
             <AppointmentRequestCard
               key={request.id}
               request={request}
             />
-          ))}
-
-        </div>
-
-      ) : (
-
-        // Show this message when there are no appointment requests.
-        <div className="rounded-[10px] border border-lilac-murmur bg-white px-4 py-8 text-center">
-
-          <p className="font-lato text-sm text-cool-gray">
-           No pending appointment requests.
-          </p>
-
-        </div>
-
-      )}
+          ))
+        ) : (
+          <div className="rounded-[10px] border border-lilac-murmur bg-white px-4 py-8 text-center">
+            <p className="font-lato text-sm text-cool-gray">
+              No pending appointment requests.
+            </p>
+          </div>
+        )}
+      </div>
 
     </section>
   );
