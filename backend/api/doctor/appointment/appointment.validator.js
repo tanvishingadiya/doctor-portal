@@ -1,6 +1,9 @@
 const { body, param, query, matchedData, validationResult } = require("express-validator");
 
-const timestampPattern = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
+// Date.prototype.toISOString() includes fractional seconds (for example,
+// 2026-12-31T04:00:00.000Z). Accept those valid ISO timestamps as well as
+// timestamps without fractional seconds.
+const timestampPattern = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
 const types = ["video", "audio", "chat"];
 const statuses = ["pending", "needs_info", "confirmed", "rejected", "waiting", "in_progress", "completed", "cancelled", "no_show"];
 
