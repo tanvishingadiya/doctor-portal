@@ -1,3 +1,4 @@
+import useScheduleToday from "../../../hooks/useScheduleToday";
 import { useScheduleRuleSubmit } from "../../../utils/doctor/useScheduleRuleSubmit";
 import { getBlockTimeInitialValues } from "../../../formik/initialValues/Schedule.initialvalue";
 import { validateBlockTime } from "../../../formik/validationSchema/Schedule.validation";
@@ -41,6 +42,7 @@ const blockTimeBufferTimes = [
 
 //main page view
 const BlockTime = () => {
+    const today = useScheduleToday();
     const navigate = useNavigate();
     const submitRule = useScheduleRuleSubmit("block");
 
@@ -104,7 +106,7 @@ const BlockTime = () => {
                                     <input
                                         id="block-date"
                                         name="date"
-                                        type="date"
+                                        type="date" min={today}
                                         value={values.date}
                                         onChange={(event) =>
                                             setFieldValue(
@@ -152,7 +154,7 @@ const BlockTime = () => {
                                         Start Time
                                     </label>
 
-                                    <FilterDropdown
+                                    <FilterDropdown timeMenu
                                         ariaLabel="Start Time"
                                         options={getDropdownOptions(TIME_LABELS)}
                                         value={values.startTime}
@@ -170,7 +172,7 @@ const BlockTime = () => {
                                         End Time
                                     </label>
 
-                                    <FilterDropdown
+                                    <FilterDropdown timeMenu
                                         ariaLabel="End Time"
                                         options={getDropdownOptions(TIME_LABELS)}
                                         value={values.endTime}
@@ -190,7 +192,7 @@ const BlockTime = () => {
                                         Slot Duration
                                     </label>
 
-                                    <FilterDropdown
+                                    <FilterDropdown timeMenu
                                         ariaLabel="Slot Duration"
                                         options={getDropdownOptions(
                                             blockTimeSlotDurations
@@ -210,7 +212,7 @@ const BlockTime = () => {
                                         Buffer Time
                                     </label>
 
-                                    <FilterDropdown
+                                    <FilterDropdown timeMenu
                                         ariaLabel="Buffer Time"
                                         options={getDropdownOptions(
                                             blockTimeBufferTimes

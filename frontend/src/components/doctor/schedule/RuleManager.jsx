@@ -1,3 +1,4 @@
+import useScheduleToday from "../../../hooks/useScheduleToday";
 import { useState } from "react";
 import { deleteScheduleRule, updateScheduleRule } from "../../../services/doctor/scheduleService";
 import { WEEK_DAYS } from "../../../utils/doctor/scheduleFormat";
@@ -36,9 +37,11 @@ function readRule(form, rule) {
 }
 
 function RuleFields({ rule }) {
+  const today = useScheduleToday();
   const input = (key, label, type, options = {}) => (
     <label key={key} className="grid gap-1">{label}
       <input className="rounded border p-2" name={key} type={type} required
+        min={type === "date" ? today : type === "datetime-local" ? today + "T00:00" : undefined}
         defaultValue={rule[key] ?? ""} {...options} />
     </label>
   );
@@ -57,7 +60,7 @@ function RuleFields({ rule }) {
           <input type="checkbox" name="weekdays" value={i + 1} defaultChecked={rule.weekdays.includes(i + 1)} />{day}
         </label>)}
       </fieldset>
-      {input("start_date", "Start date", "date")}
+      {input("start_date", "Start date", "date", { readOnly: rule.start_date < today })}
       {input("end_date", "End date (optional)", "date", { required: false })}
       {input("start_time", "Start time", "time", { defaultValue: rule.start_time.slice(0, 5) })}
       {input("end_time", "End time", "time", { defaultValue: rule.end_time.slice(0, 5) })}

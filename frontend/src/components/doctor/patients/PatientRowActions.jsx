@@ -26,12 +26,12 @@ const PatientRowActions = ({ patient, onView, onEdit }) => (
             />
         </button>
 
-        {/* Edit patient details. */}
+        {/* Edit allergies only. */}
         <button
             type="button"
             onClick={() => onEdit(patient)}
-            aria-label={`Edit patient ${patient.id}`}
-            title={`Edit ${patient.name}`}
+            aria-label={`Edit allergies for patient ${patient.id}`}
+            title={`Edit allergies for ${patient.name}`}
             className={`${buttonClass} text-welsh-green`}
         >
             <img

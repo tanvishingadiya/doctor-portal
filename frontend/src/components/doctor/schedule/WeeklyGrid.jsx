@@ -1,4 +1,4 @@
-//imports
+import useRowLimit from "./useRowLimit";
 
 // Reusable styling for the table heading cells
 const HEAD_CELL =
@@ -8,9 +8,10 @@ const HEAD_CELL =
 const BODY_CELL =
     "h-14 border border-bellflower-blue/50 p-0 text-center 2xl:h-[72px]";
 
-const WeeklyGrid = ({ days, timeSlots, slots }) => (
-    // Allows horizontal scrolling if the table is wider than its container
-    <div className="w-full min-w-0 overflow-x-auto rounded-[14px] bg-white">
+const WeeklyGrid = ({ days, timeSlots, slots }) => {
+    const gridRef = useRowLimit(timeSlots, "tbody tr", 6);
+    return (
+    <div ref={gridRef} className="w-full min-w-0 overflow-auto overscroll-y-contain rounded-[14px] bg-white">
 
         {/* Main weekly availability table */}
         <table
@@ -29,7 +30,7 @@ const WeeklyGrid = ({ days, timeSlots, slots }) => (
             </colgroup>
 
             {/* Table heading section */}
-            <thead>
+            <thead className="sticky top-0 z-10 bg-white">
                 <tr>
                     {/* time column heading */}
                     <th scope="col" className={HEAD_CELL}>
@@ -74,6 +75,7 @@ const WeeklyGrid = ({ days, timeSlots, slots }) => (
             </tbody>
         </table>
     </div>
-);
+    );
+};
 
 export default WeeklyGrid;

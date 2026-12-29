@@ -10,11 +10,11 @@ test("doctor invoice pages, combined filters and local midnight boundaries", asy
   await trx.raw(`
     SET LOCAL search_path TO pg_temp;
     CREATE TEMP TABLE doctor (doc_id int, user_id int);
-    CREATE TEMP TABLE patient (patient_id int, user_id int);
+    CREATE TEMP TABLE patient (patient_id int, user_id int, date_of_birth date);
     CREATE TEMP TABLE users (id int, first_name text, last_name text);
     CREATE TEMP TABLE doctor_invoices AS SELECT * FROM public.doctor_invoices WITH NO DATA;
     INSERT INTO doctor VALUES (10,1), (20,2);
-    INSERT INTO patient VALUES (1,3);
+    INSERT INTO patient VALUES (1,3, CURRENT_DATE - INTERVAL '35 years');
     INSERT INTO users VALUES (3,'Example','Patient');
     INSERT INTO users VALUES (1,'Example','Provider');
     ALTER TABLE users ADD COLUMN email text, ADD COLUMN phone text;
@@ -51,6 +51,7 @@ test("doctor invoice pages, combined filters and local midnight boundaries", asy
   const ids = [];
   for (const page of [1, 2, 3]) {
     const result = await get({ ...filters, page });
+    for (const row of result.data) assert.equal(row.age, 35);
     assert.deepEqual(result.pagination, { page, limit: 10, has_more: page < 3 });
     ids.push(...result.data.map(row => row.invoice_number));
   }

@@ -2,6 +2,11 @@ import apiClient from "../api/client";
 
 const path = "/api/doctor/patients";
 
+export const updateAllergies = async (patientId, original, entries) => {
+  const { data } = await apiClient.put(`${path}/${encodeURIComponent(patientId)}/allergies`, { original, entries });
+  return data.data;
+};
+
 export const getPatients = async ({ search, page, allergy = "all", signal }) => {
   const { data } = await apiClient.get(path, { params: { search, page, allergy, limit: 8 }, signal });
   return data;

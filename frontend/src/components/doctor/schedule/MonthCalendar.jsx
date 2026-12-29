@@ -1,3 +1,4 @@
+import { dateKey } from "../../../utils/doctor/scheduleCalendar";
 
 import leftArrowIcon from "../../../assets/icons/doctor/leftarrowcalendar.svg";
 import rightArrowIcon from "../../../assets/icons/doctor/rightarrowcalendar.svg";
@@ -8,6 +9,7 @@ const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const MonthCalendar = ({
     // Current month being displayed.
     currentDate,
+    today,
 
     // Date that remains highlighted.
     selectedDate,
@@ -53,8 +55,9 @@ const MonthCalendar = ({
                 <button
                     type="button"
                     aria-label="Previous month"
+                    disabled={dateKey(currentDate).slice(0, 7) <= today.slice(0, 7)}
                     onClick={onPrevious}
-                    className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-slate-50"
+                    className="disabled:opacity-30 disabled:cursor-not-allowed flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-slate-50"
                 >
                     <img
                         src={leftArrowIcon}
@@ -108,9 +111,9 @@ const MonthCalendar = ({
                             className="flex h-6 items-center justify-center"
                         >
                             {day !== null && (
-                                <button type="button" onClick={() => onSelect(day)} aria-pressed={isSelected}
+                                <button type="button" disabled={dateKey(new Date(year, month, day)) < today} onClick={() => onSelect(day)} aria-pressed={isSelected}
                                     aria-label={`${monthName.split(" ")[0]} ${day}, ${year}`}
-                                    className={`flex h-6 min-w-6 items-center justify-center rounded-[4px] px-0.5 leading-none ${
+                                    className={`disabled:opacity-30 disabled:cursor-not-allowed flex h-6 min-w-6 items-center justify-center rounded-[4px] px-0.5 leading-none ${
                                         isSelected
                                             ? "bg-ice-cold-stare"
                                             : ""

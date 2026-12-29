@@ -1,5 +1,7 @@
 //displays schedule for date in monthly view
 
+import useRowLimit from "./useRowLimit";
+
 //colors for bg and border of each slot type
 const SLOT_STYLES = {
     available: "border-sea-treasure bg-sea-treasure/50",
@@ -10,7 +12,9 @@ const SLOT_STYLES = {
 };
 
 //displays main view of the page
-const DayScheduleCard = ({ dateLabel, schedule, emptyMessage }) => (
+const DayScheduleCard = ({ dateLabel, schedule, emptyMessage }) => {
+    const listRef = useRowLimit(schedule, "article", 4);
+    return (
     <section className="min-w-0 flex-1 rounded-[10px] border border-bellflower-blue bg-white px-3 py-5 sm:px-6 2xl:px-8 2xl:pb-8 2xl:pt-7">
         {/*displays selected date in heading */}       
         <h2 className="font-poppins text-lg font-medium text-black sm:text-xl">
@@ -20,7 +24,7 @@ const DayScheduleCard = ({ dateLabel, schedule, emptyMessage }) => (
         {/*check it date available or not*/}
         {schedule.length > 0 ? (
             //display slots when record available
-            <div className="mt-5 flex flex-col gap-4 2xl:mt-[33px]">
+            <div ref={listRef} className="mt-5 flex flex-col gap-4 overflow-y-auto overscroll-y-contain 2xl:mt-[33px] [&>article]:shrink-0">
                 {schedule.map((slot) => (
                     <article
                         key={slot.id}
@@ -75,6 +79,7 @@ const DayScheduleCard = ({ dateLabel, schedule, emptyMessage }) => (
             </div>
         )}
     </section>
-);
+    );
+};
 
 export default DayScheduleCard;
