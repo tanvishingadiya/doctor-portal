@@ -1,0 +1,75 @@
+name: Security Scan
+
+# Runs the repo's malware/secret scanner on every push and pull request.
+# This is the server-side backstop: even if a local hook is bypassed or an
+# attacker pushes directly, the workflow fails the check and alerts the team.
+#
+# Known "vite drainer" signatures (from the 172d2f4/dc26febb incident) are
+# defined in scripts/scan-malware.sh and kept in sync with SECURITY.md.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
+  workflow_dispatch:        # allow manual re-scan from the Actions tab
+
+jobs:
+  malware-scan:
+    name: Malware / secret scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run scanner on working tree
+        id: tree-scan
+        run: |
+          bash ./scripts/scan-malware.sh --tree
+
+      - name: Compute push/PR range and scan new objects
+        id: range-scan
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -u
+          if [ "$EVENT" = "pull_request" ]; then
+            RANGE="${BASE_REF}...${HEAD_REF}"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            RANGE="${BEFORE}..${AFTER}"
+          else
+            # New branch / first push: scan the full history of the branch.
+            RANGE="${AFTER}"
+          fi
+          echo "Scanning range: $RANGE"
+          if [ "$RANGE" = "" ]; then
+            echo "::error::No valid range could be computed for the scan."
+            exit 1
+          fi
+          bash ./scripts/scan-malware.sh --range "$RANGE"
+
+      - name: Detect force-push / branch rewrite (info only)
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # A fast-forward push keeps before as an ancestor of after.
+          if git merge-base --is-ancestor "$BEFORE" "HEAD"; then
+            echo "Push is fast-forward (normal)."
+          else
+            echo "::warning::Force-push / non-fast-forward push detected. This is how the 172d2f4/dc26febb attack was spread (all branches force-pushed to one commit). Review carefully."
+          fi
+
+      - name: Report result
+        if: success()
+        run: echo "Security scan PASSED — no malware signatures or leaked secrets found."

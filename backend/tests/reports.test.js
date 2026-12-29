@@ -1,0 +1,38 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const db = require("../knex_db/db");
+const express = require("express");
+test("patient report upload, list, ownership and deletion", async t => {
+  const trx = await db.transaction();
+  t.after(async () => { await trx.rollback(); await db.destroy(); });
+  await trx.raw(`
+    SET LOCAL search_path TO pg_temp;
+    CREATE TEMP TABLE users(id int, is_deleted boolean, first_name text, last_name text);
+    CREATE TEMP TABLE patient(patient_id int, assigned_doctor_id int, user_id int);
+    CREATE TEMP TABLE doctor(doc_id int, user_id int);
+    CREATE TEMP TABLE doctor_patient_reports AS SELECT * FROM public.doctor_patient_reports WITH NO DATA;
+    ALTER TABLE doctor_patient_reports ALTER COLUMN id SET DEFAULT 1;
+    INSERT INTO users VALUES (1,false,'Test','Doctor'),(2,false,'Test','Patient');
+    INSERT INTO patient VALUES (3,4,2);
+    INSERT INTO doctor VALUES (4,1);
+  `);
+  require.cache[require.resolve("../knex_db/db")].exports = trx;
+  let id = 1;
+  const app = express();
+  app.use((req,res,next) => { req.user = {id}; next(); });
+  app.use("/:patientId/reports", require("../api/doctor/patients/reports.route"));
+  const server = app.listen(0,"127.0.0.1");
+  await require("node:events").once(server,"listening");
+  t.after(() => server.close());
+  const url = "http://127.0.0.1:" + server.address().port + "/3/reports";
+  const upload = body => fetch(url,{method:"POST",headers:{"Content-Type":"application/octet-stream","X-Report-Name":"test.pdf"},body});
+  assert.equal((await upload("wrong")).status,400);
+  assert.equal((await upload("%PDF-test")).status,201);
+  assert.equal((await (await fetch(url)).json()).data[0].name,"test.pdf");
+  id = 5;
+  assert.equal((await fetch(url+"/1",{method:"DELETE"})).status,404);
+  id = 1;
+  assert.equal(await (await fetch(url+"/1")).text(),"%PDF-test");
+  assert.equal((await fetch(url+"/1",{method:"DELETE"})).status,204);
+  assert.deepEqual((await (await fetch(url)).json()).data,[]);
+});

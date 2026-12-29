@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+#
+# pre-commit hook — cheap working-tree malware scan before each commit.
+# Installed by scripts/install-hooks.sh. Catches malware at the earliest
+# possible point (before it ever enters local history).
+
+set -u
+
+# Resolve the scanner by walking up until it is found. This works both when the
+# hook runs from .git/hooks/ (via install-hooks.sh symlink) and directly from
+# .githooks/.
+D="$(cd "$(dirname "$0")" && pwd)"
+while [ ! -f "$D/scripts/scan-malware.sh" ] && [ "$D" != "/" ]; do
+  D="$(dirname "$D")"
+done
+SCANNER="$D/scripts/scan-malware.sh"
+
+if [ ! -f "$SCANNER" ]; then
+  echo "pre-commit: ERROR — scanner not found (looked for scripts/scan-malware.sh)" >&2
+  exit 1
+fi
+
+if ! bash "$SCANNER" --tree >&2; then
+  echo "pre-commit: BLOCKED — malware signature detected in working tree." >&2
+  echo "pre-commit: Remove the offending content before committing." >&2
+  exit 1
+fi
+
+exit 0

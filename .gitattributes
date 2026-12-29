@@ -1,0 +1,20 @@
+# ---------------------------------------------------------------------------
+# Line-ending normalization for the security toolchain.
+#
+# Git for Windows may check out text files with CRLF line endings. CRLF inside
+# a bash script breaks `#!/usr/bin/env bash` with cryptic errors such as
+# `$'\r': command not found`, which would SILENTLY disable the malware hooks
+# and scanner on Windows machines.
+#
+# Forcing LF for every file the hooks / scanner / installers touch keeps the
+# toolchain byte-identical on Windows (Git Bash), macOS and Linux.
+#
+# NOTE: existing files already in the repo are NOT rewritten by this alone.
+# After adding this file, run (once, per repo, from a clean checkout):
+#   git add --renormalize .
+# ---------------------------------------------------------------------------
+
+*.sh                        text eol=lf
+scripts/install-hooks.js    text eol=lf
+.githooks/*                 text eol=lf
+.github/workflows/*.yml     text eol=lf

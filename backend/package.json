@@ -1,0 +1,49 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "migrate:make": "knex migrate:make --knexfile knex_db/knexfile.js",
+    "migrate:latest": "knex migrate:latest --knexfile knex_db/knexfile.js",
+    "migrate:rollback": "knex migrate:rollback --knexfile knex_db/knexfile.js",
+    "seed:make": "knex seed:make --knexfile knex_db/knexfile.js",
+    "seed:run": "knex seed:run --knexfile knex_db/knexfile.js",
+    "seed:demo": "knex seed:run --specific=02_demo_doctor_patients.js --knexfile knex_db/knexfile.js",
+    "seed:doctor-appointments": "knex seed:run --specific=03_demo_appointments.js --knexfile knex_db/knexfile.js",
+    "seed:doctor-appointments-expanded": "knex seed:run --specific=07_demo_expanded_appointments.js --knexfile knex_db/knexfile.js",
+    "seed:billing-demo": "knex seed:run --specific=doctor_billing.js --knexfile knex_db/knexfile.js",
+    "seed:lobby-demo": "knex seed:run --specific=06_demo_virtual_lobby.js --knexfile knex_db/knexfile.js",
+    "seed:prescription-demo": "knex seed:run --specific=04_demo_patient_health.js --knexfile knex_db/knexfile.js",
+    "seed:notifications": "knex seed:run --specific=05_demo_notifications.js --knexfile knex_db/knexfile.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.22.0",
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-validator": "^7.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "knex": "^3.3.0",
+    "morgan": "^1.12.1",
+    "multer": "^1.4.5-lts.2",
+    "nodemailer": "^10.0.14",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1",
+    "socket.io": "^4.8.4",
+    "validator": "^13.15.35"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

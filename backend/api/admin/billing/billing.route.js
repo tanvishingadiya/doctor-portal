@@ -1,0 +1,28 @@
+const express = require("express");
+const router = express.Router();
+const controller = require("./billing.controller");
+const validator = require("./billing.validator");
+const { authenticate, authorizeRoles } = require("../../../middleware/auth.middleware");
+
+router.use(authenticate, authorizeRoles("Admin"));
+router.get("/transactions/export", validator.listValidators, validator.validate, controller.exportTransactions);
+router.get("/transactions/:id/invoice-logs", validator.idValidator, validator.validate, controller.invoiceLogs);
+router.get("/transactions/:id", validator.idValidator, validator.validate, controller.transaction);
+router.get("/transactions", validator.listValidators, validator.validate, controller.transactions);
+router.get("/payouts/export", validator.listValidators, validator.validate, controller.exportPayouts);
+router.get("/payout-requests/:payoutId", validator.payoutRequestIdValidator, validator.validate, controller.payoutRequestDetails);
+router.patch("/payout-requests/:payoutId/status", validator.payoutStatusValidators, validator.validate, controller.updateProviderPayout);
+router.post("/payout-requests/:payoutId/confirm-settlement", validator.settlementValidators, validator.validate, controller.confirmProviderPayout);
+router.get("/payouts/:id", validator.providerPayoutIdValidator, validator.validate, controller.payout);
+router.post("/payouts/:id/trigger", validator.payoutRequestValidators, validator.validate, controller.createProviderPayout);
+router.get("/payouts", validator.listValidators, validator.validate, controller.payouts);
+router.get("/claims/export", validator.listValidators, validator.validate, controller.exportClaims);
+router.post("/claims", validator.insuranceClaimCreateValidators, validator.validate, controller.createInsuranceClaim);
+router.patch("/claims/:id/status", validator.insuranceClaimStatusValidators, validator.validate, controller.updateInsuranceClaim);
+router.get("/claims/:id", validator.insuranceClaimId, validator.validate, controller.claim);
+router.post("/claims/:id/trigger-payout", validator.insuranceSettlementCreateValidators, validator.validate, controller.triggerInsurancePayout);
+router.get("/claims", validator.listValidators, validator.validate, controller.claims);
+router.get("/insurance-settlements/:settlementId", validator.insuranceSettlementIdValidator, validator.validate, controller.insuranceSettlementDetails);
+router.patch("/insurance-settlements/:settlementId/status", validator.insuranceSettlementStatusValidators, validator.validate, controller.updateInsuranceSettlement);
+router.post("/insurance-settlements/:settlementId/confirm-settlement", validator.insuranceSettlementConfirmationValidators, validator.validate, controller.confirmInsuranceSettlement);
+module.exports = router;

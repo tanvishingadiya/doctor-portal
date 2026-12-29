@@ -1,0 +1,13 @@
+const express = require("express");
+const router = express.Router();
+const controller = require("./settings.controller");
+const { authenticate, authorizeRoles } = require("../../../middleware/auth.middleware");
+const { validate, rules, countryCode } = require("./settings.validator");
+router.use(authenticate, authorizeRoles("Admin"));
+router.get("/", controller.get);
+for (const section of ["consultation", "fees", "otp"]) router.patch(`/${section}`, rules[section], validate, controller.patch(section));
+router.get("/compliance/:countryCode", countryCode, validate, controller.getCompliance);
+router.put("/compliance/:countryCode", [...countryCode, ...rules.compliance], validate, controller.putCompliance);
+router.get("/me/notification-preferences", controller.getPreferences);
+router.patch("/me/notification-preferences", rules.preferences, validate, controller.patchPreferences);
+module.exports = router;

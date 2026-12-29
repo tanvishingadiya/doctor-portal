@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+#
+# pre-push hook — blocks a push if the new commits contain known malware
+# signatures or leaked credentials. Installed by scripts/install-hooks.sh.
+#
+# Receives on stdin, per line:
+#   <local ref> <local sha> <remote ref> <remote sha>
+# (remote sha is all-zeros when creating a new remote branch.)
+
+set -u
+
+# Resolve the scanner by walking up until it is found. This works both when the
+# hook runs from .git/hooks/ (via install-hooks.sh symlink) and directly from
+# .githooks/.
+D="$(cd "$(dirname "$0")" && pwd)"
+while [ ! -f "$D/scripts/scan-malware.sh" ] && [ "$D" != "/" ]; do
+  D="$(dirname "$D")"
+done
+SCANNER="$D/scripts/scan-malware.sh"
+
+if [ ! -f "$SCANNER" ]; then
+  echo "pre-push: ERROR — scanner not found (looked for scripts/scan-malware.sh)" >&2
+  exit 1
+fi
+
+# Scan the working tree first (fast) — catches uncommitted staged changes too.
+echo "pre-push: scanning working tree for malware signatures..."
+if ! bash "$SCANNER" --tree >&2; then
+  echo "pre-push: BLOCKED — malware signature in working tree. Fix before pushing." >&2
+  exit 1
+fi
+
+BLOCKED=0
+
+# Now scan the actual objects being pushed (new commits not on the remote yet).
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "$local_ref" ] || continue
+  case "$local_ref" in
+    refs/heads/*) ;;
+    *) continue ;;   # skip tags and other ref types for now
+  esac
+
+  if [ "$remote_sha" = "0000000000000000000000000000000000000000" ]; then
+    # New remote branch: scan the full local history of this ref.
+    range="$local_sha"
+  else
+    # Existing branch: scan only objects introduced by this push.
+    range="${remote_sha}..${local_sha}"
+  fi
+
+  echo "pre-push: scanning ${local_ref#refs/heads/} ($range) ..." >&2
+  if ! bash "$SCANNER" --range "$range" >&2; then
+    echo "pre-push: BLOCKED — malware signature in $local_ref" >&2
+    BLOCKED=1
+  fi
+done
+
+if [ "$BLOCKED" = "1" ]; then
+  echo "pre-push: push rejected due to detected signatures." >&2
+  exit 1
+fi
+
+echo "pre-push: OK — no malware signatures in pushed commits."
+exit 0
